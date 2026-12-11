@@ -1,3 +1,4 @@
+import {serviceLabel} from './service-labels.js';
 import {mountHistory} from './schedule-history.js';
 import {mountCalendar} from './events-calendar.js';
 import {mountAlerts} from './assignment-alerts.js';
@@ -154,7 +155,7 @@ function schedulePreview(){
 }
 function reviewPending(id){const m=state.members.find(m=>m.id===id);if(!m)return;modal('Registration request',`<h3>${esc(m.full_name)}</h3><p>Has registered to join the team.</p><div class="actions"><button class="btn primary" id="approve-pending">✓ Approve</button><button class="btn danger" id="reject-pending">✕ Reject</button></div>`);document.querySelector('#approve-pending').onclick=()=>setMemberActive(id,true);document.querySelector('#reject-pending').onclick=()=>rejectPending(id);}
 function rejectPending(id){const m=state.members.find(m=>m.id===id);if(!m?.approval_pending)return;confirmAction('Reject registration?',`${m.full_name} will not be granted team access. Their account will remain inactive.`,()=>busy(async()=>{await rpc('reject_membership',{p_user:id});await refresh();dialog.close();render();}));}
-function selectedServices(){if(!state.catalog)return servicesFor(state.campus);const all=state.catalog.filter(s=>s.campus_id===state.campus&&s.enabled),regular=all.filter(s=>!s.event_id),special=all.filter(s=>s.event_id&&s.service_date===state.date);return new Date(state.date+'T12:00:00').getDay()===0?regular:special.length?special:regular;}
+function selectedServices(){const label=list=>list.map(s=>({...s,name:serviceLabel(s.id,s.name,state.date)}));if(!state.catalog)return label(servicesFor(state.campus));const all=state.catalog.filter(s=>s.campus_id===state.campus&&s.enabled),regular=all.filter(s=>!s.event_id),special=all.filter(s=>s.event_id&&s.service_date===state.date);return label(new Date(state.date+'T12:00:00').getDay()===0?regular:special.length?special:regular);}
 function eventTitle(){return state.dayEvents?state.dayEvents.map(e=>e.title).join(' · '):decemberEvents[state.date];}
 async function checkApplication(){
  const button=document.querySelector('#check-approval');if(button){button.disabled=true;button.textContent='Checking…';}
